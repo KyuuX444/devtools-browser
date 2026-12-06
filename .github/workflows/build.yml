@@ -22,13 +22,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android NDK & CMake
-        uses: android-actions/setup-android@v3
-
       - name: Install NDK 26.2.11394342 & CMake 3.22.1
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "ndk;26.2.11394342" "cmake;3.22.1"
+          SDK_MGR=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          yes | "$SDK_MGR" --licenses > /dev/null 2>&1 || true
+          "$SDK_MGR" "ndk;26.2.11394342" "cmake;3.22.1"
 
       - name: Validate Gradle Wrapper
         run: chmod +x gradlew
