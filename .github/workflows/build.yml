@@ -58,7 +58,6 @@ jobs:
           RELEASE_STORE_PASSWORD: android
           RELEASE_KEY_ALIAS: devtools
           RELEASE_KEY_PASSWORD: android
-          BUILD_VERSION_CODE: ${{ 10 + github.run_number }}
           BUILD_VERSION_NAME: 3.2.${{ github.run_number }}
         run: ./gradlew assembleRelease --stacktrace
 
