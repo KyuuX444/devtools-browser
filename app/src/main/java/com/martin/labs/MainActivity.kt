@@ -447,127 +447,131 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun TopBrowserBar(onNavigate: (String) -> Unit) {
         Surface(
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 2.dp
+            color = MaterialTheme.colorScheme.surface
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Sleek Pill URL Bar
-                Surface(
+            Column {
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    border = BorderStroke(
-                        1.dp,
-                        if (isUrlFocused) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                    )
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
+                    // Command-bar style URL input (restrained 10dp radius, hairline border)
+                    Surface(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(start = 12.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (currentUrl.startsWith("https://")) Icons.Rounded.Lock else Icons.Rounded.Public,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp),
-                            tint = if (currentUrl.startsWith("https://")) MaterialTheme.colorScheme.tertiary
-                            else MaterialTheme.colorScheme.onSurfaceVariant
+                            .weight(1f)
+                            .height(40.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                        border = BorderStroke(
+                            1.dp,
+                            if (isUrlFocused) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        BasicTextField(
-                            value = urlInput,
-                            onValueChange = { urlInput = it },
-                            singleLine = true,
-                            textStyle = TextStyle(
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 13.sp
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Uri,
-                                imeAction = ImeAction.Go
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onGo = { onNavigate(urlInput) }
-                            ),
+                    ) {
+                        Row(
                             modifier = Modifier
-                                .weight(1f)
-                                .onFocusChanged { isUrlFocused = it.isFocused },
-                            decorationBox = { innerTextField ->
-                                if (urlInput.isEmpty()) {
-                                    Text(
-                                        text = "Cari atau ketik URL...",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 13.sp,
-                                        maxLines = 1
+                                .fillMaxSize()
+                                .padding(start = 10.dp, end = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = if (currentUrl.startsWith("https://")) Icons.Rounded.Lock else Icons.Rounded.Public,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = if (currentUrl.startsWith("https://")) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            BasicTextField(
+                                value = urlInput,
+                                onValueChange = { urlInput = it },
+                                singleLine = true,
+                                textStyle = TextStyle(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 13.sp,
+                                    fontFamily = FontFamily.Monospace
+                                ),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Uri,
+                                    imeAction = ImeAction.Go
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onGo = { onNavigate(urlInput) }
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .onFocusChanged { isUrlFocused = it.isFocused },
+                                decorationBox = { innerTextField ->
+                                    if (urlInput.isEmpty()) {
+                                        Text(
+                                            text = "Search or enter URL...",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 13.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                    innerTextField()
+                                }
+                            )
+                            if (isUrlFocused && urlInput.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { urlInput = "" },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = "Clear",
+                                        modifier = Modifier.size(15.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                innerTextField()
-                            }
-                        )
-                        if (isUrlFocused && urlInput.isNotEmpty()) {
-                            IconButton(
-                                onClick = { urlInput = "" },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Clear",
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            IconButton(
-                                onClick = {
-                                    if (isLoading) mainWebView?.stopLoading() else mainWebView?.reload()
-                                },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (isLoading) Icons.Rounded.Close else Icons.Rounded.Refresh,
-                                    contentDescription = if (isLoading) "Stop" else "Reload",
-                                    modifier = Modifier.size(17.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            } else {
+                                IconButton(
+                                    onClick = {
+                                        if (isLoading) mainWebView?.stopLoading() else mainWebView?.reload()
+                                    },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isLoading) Icons.Rounded.Close else Icons.Rounded.Refresh,
+                                        contentDescription = if (isLoading) "Stop" else "Reload",
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
 
-                IconButton(
-                    onClick = { toggleBookmark() },
-                    modifier = Modifier.size(38.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isBookmarked) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                        contentDescription = "Bookmark",
-                        tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
+                    IconButton(
+                        onClick = { toggleBookmark() },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isBookmarked) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                            contentDescription = "Bookmark",
+                            tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
 
-                IconButton(
-                    onClick = { showToolsSheet = true },
-                    modifier = Modifier.size(38.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = "Menu",
-                        modifier = Modifier.size(21.dp)
-                    )
+                    IconButton(
+                        onClick = { showToolsSheet = true },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = "Menu",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
             }
         }
     }
@@ -575,111 +579,111 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun BottomActionDock() {
         Surface(
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 8.dp,
-            shadowElevation = 8.dp
+            color = MaterialTheme.colorScheme.surface
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                IconButton(
-                    onClick = { if (mainWebView?.canGoBack() == true) mainWebView?.goBack() },
-                    enabled = canGoBack,
-                    modifier = Modifier.size(40.dp)
+            Column(modifier = Modifier.navigationBarsPadding()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
-
-                IconButton(
-                    onClick = { if (mainWebView?.canGoForward() == true) mainWebView?.goForward() },
-                    enabled = canGoForward,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = "Forward",
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
-
-                // Prominent Modern DevTools Launcher Pill
-                Surface(
-                    onClick = { toggleNativeDevTools() },
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (isDevToolsOpen) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(
-                        1.dp,
-                        if (isDevToolsOpen) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    IconButton(
+                        onClick = { if (mainWebView?.canGoBack() == true) mainWebView?.goBack() },
+                        enabled = canGoBack,
+                        modifier = Modifier.size(38.dp)
                     ) {
-                        if (isDevToolsOpen) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.tertiary)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                        }
                         Icon(
-                            imageVector = Icons.Rounded.Code,
-                            contentDescription = "DevTools",
-                            modifier = Modifier.size(18.dp),
-                            tint = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
-                            else MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (isDevToolsOpen) "DevTools ON" else "DevTools",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
-                            else MaterialTheme.colorScheme.onSurface
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back",
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                }
 
-                IconButton(
-                    onClick = { showScraperSheet = true },
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.DataObject,
-                        contentDescription = "Scraper",
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
-
-                // Tabs Badge
-                Surface(
-                    onClick = { showTabsSheet = true },
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = tabCount.toString(),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                    IconButton(
+                        onClick = { if (mainWebView?.canGoForward() == true) mainWebView?.goForward() },
+                        enabled = canGoForward,
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = "Forward",
+                            modifier = Modifier.size(20.dp)
                         )
+                    }
+
+                    // Tactile DevTools Switch
+                    Surface(
+                        onClick = { toggleNativeDevTools() },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (isDevToolsOpen) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isDevToolsOpen) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (isDevToolsOpen) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.Code,
+                                contentDescription = "DevTools",
+                                modifier = Modifier.size(17.dp),
+                                tint = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = if (isDevToolsOpen) "DevTools ON" else "DevTools",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+
+                    IconButton(
+                        onClick = { showScraperSheet = true },
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DataObject,
+                            contentDescription = "Scraper",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    Surface(
+                        onClick = { showTabsSheet = true },
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.size(26.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = tabCount.toString(),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }
@@ -1131,20 +1135,20 @@ class MainActivity : ComponentActivity() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 12.dp),
+                    .padding(bottom = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
                     Text(
                         text = "Kyzz DevTools",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = if (NativeBridge.isAvailable()) "C++17 Native Engine Active" else "Standard Engine",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        text = if (NativeBridge.isAvailable()) "C++17 Native Engine" else "Standard Engine",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 AssistChip(
@@ -1160,30 +1164,79 @@ class MainActivity : ComponentActivity() {
                         Icon(
                             Icons.Rounded.AccountCircle,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(16.dp),
+                            tint = if (oauthState == OAuthState.AUTHORIZED) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 )
             }
 
-            // 2x2 Quick Toggle Cards
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                QuickActionCard(
-                    title = if (isDevToolsOpen) "DevTools ON" else "DevTools",
-                    subtitle = if (isDevToolsOpen) "Tap to hide" else "Inspect & Logs",
-                    icon = Icons.Rounded.Code,
-                    active = isDevToolsOpen,
-                    modifier = Modifier.weight(1f)
-                ) {
+            // Primary Flagship Inspector Bar
+            Surface(
+                onClick = {
                     showToolsSheet = false
                     toggleNativeDevTools()
+                },
+                shape = RoundedCornerShape(10.dp),
+                color = if (isDevToolsOpen) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(
+                    1.dp,
+                    if (isDevToolsOpen) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.Code,
+                            contentDescription = null,
+                            tint = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = if (isDevToolsOpen) "DevTools Inspector Active" else "Open DevTools Inspector",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Elements · Console · Network · Storage",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Text(
+                        text = if (isDevToolsOpen) "HIDE" else "OPEN",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                        else MaterialTheme.colorScheme.primary
+                    )
                 }
-                QuickActionCard(
-                    title = if (isDesktopMode) "Desktop Site" else "Mobile Site",
-                    subtitle = "Switch viewport",
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Compact 3-action strip
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CompactToggleChip(
+                    label = if (isDesktopMode) "Desktop" else "Mobile",
                     icon = Icons.Rounded.DesktopWindows,
                     active = isDesktopMode,
                     modifier = Modifier.weight(1f)
@@ -1193,26 +1246,16 @@ class MainActivity : ComponentActivity() {
                     mainWebView?.settings?.userAgentString = if (isDesktopMode) DESKTOP_UA else (customUserAgent ?: DEFAULT_UA)
                     mainWebView?.reload()
                 }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                QuickActionCard(
-                    title = if (isDarkTheme) "Dark Theme" else "Light Theme",
-                    subtitle = "Toggle UI mode",
+                CompactToggleChip(
+                    label = if (isDarkTheme) "Dark" else "Light",
                     icon = if (isDarkTheme) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
-                    active = isDarkTheme,
+                    active = false,
                     modifier = Modifier.weight(1f)
                 ) {
                     isDarkTheme = !isDarkTheme
                 }
-                QuickActionCard(
-                    title = "Screenshot",
-                    subtitle = "Save to Pictures",
+                CompactToggleChip(
+                    label = "Capture",
                     icon = Icons.Rounded.CameraAlt,
                     active = false,
                     modifier = Modifier.weight(1f)
@@ -1223,42 +1266,86 @@ class MainActivity : ComponentActivity() {
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "INSPECTION & DATA",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            )
 
             OutlinedCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
             ) {
-                val menuItems = listOf(
+                val inspectItems = listOf(
                     Triple("Scraper Tools", Icons.Rounded.DataObject) { showScraperSheet = true },
                     Triple("Copy All Cookies", Icons.Rounded.Cookie) { copyAllCookies() },
                     Triple("Change User-Agent", Icons.Rounded.Public) { showUserAgentDialog = true },
-                    Triple("Find in Page", Icons.Rounded.Search) { showFindBar = true },
-                    Triple("Bookmarks (${bookmarkStore.getAll().size})", Icons.Rounded.Bookmark) { showBookmarksSheet = true },
-                    Triple("Browsing History", Icons.Rounded.History) { showHistorySheet = true },
                     Triple("Native C++ Engine Info", Icons.Rounded.Memory) {
                         resultDialogTitle = "C++ Native Engine"
                         resultDialogData = NativeBridge.safeEngineInfo()
-                    },
-                    Triple("Go to Home", Icons.Rounded.Home) { mainWebView?.loadUrl(HOME_URL) }
+                    }
                 )
-
-                menuItems.forEachIndexed { idx, (title, icon, action) ->
+                inspectItems.forEachIndexed { idx, (title, icon, action) ->
                     ListItem(
                         leadingContent = {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
                             )
                         },
-                        headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
+                        headlineContent = { Text(title, style = MaterialTheme.typography.bodyMedium) },
                         modifier = Modifier.clickable {
                             showToolsSheet = false
                             action()
                         }
                     )
-                    if (idx < menuItems.lastIndex) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                    if (idx < inspectItems.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = "BROWSER",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            )
+
+            OutlinedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            ) {
+                val browserItems = listOf(
+                    Triple("Find in Page", Icons.Rounded.Search) { showFindBar = true },
+                    Triple("Bookmarks (${bookmarkStore.getAll().size})", Icons.Rounded.Bookmark) { showBookmarksSheet = true },
+                    Triple("Browsing History", Icons.Rounded.History) { showHistorySheet = true },
+                    Triple("Go to Home", Icons.Rounded.Home) { mainWebView?.loadUrl(HOME_URL) }
+                )
+                browserItems.forEachIndexed { idx, (title, icon, action) ->
+                    ListItem(
+                        leadingContent = {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
+                        headlineContent = { Text(title, style = MaterialTheme.typography.bodyMedium) },
+                        modifier = Modifier.clickable {
+                            showToolsSheet = false
+                            action()
+                        }
+                    )
+                    if (idx < browserItems.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
                     }
                 }
             }
@@ -1266,9 +1353,8 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun QuickActionCard(
-        title: String,
-        subtitle: String,
+    private fun CompactToggleChip(
+        label: String,
         icon: androidx.compose.ui.graphics.vector.ImageVector,
         active: Boolean,
         modifier: Modifier = Modifier,
@@ -1277,36 +1363,34 @@ class MainActivity : ComponentActivity() {
         Surface(
             onClick = onClick,
             modifier = modifier,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(8.dp),
             color = if (active) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
             border = BorderStroke(
                 1.dp,
                 if (active) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
             )
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer
-                    else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
                     color = if (active) MaterialTheme.colorScheme.onPrimaryContainer
                     else MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
