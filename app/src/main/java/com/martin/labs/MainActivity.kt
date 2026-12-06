@@ -93,7 +93,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -101,6 +104,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -1121,65 +1125,188 @@ class MainActivity : ComponentActivity() {
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 28.dp)
         ) {
-            Text(
-                text = "Kyzz DevTools Menu",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-            )
-            val items = listOf(
-                Triple(
-                    if (isDevToolsOpen) "Hide Native DevTools" else "Launch Native DevTools",
-                    Icons.Rounded.Code
-                ) { toggleNativeDevTools() },
-                Triple("Scraper Tools", Icons.Rounded.DataObject) { showScraperSheet = true },
-                Triple("Copy All Cookies", Icons.Rounded.Cookie) { copyAllCookies() },
-                Triple(
-                    if (isDesktopMode) "Switch to Mobile View" else "Switch to Desktop Site",
-                    Icons.Rounded.DesktopWindows
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text(
+                        text = "Kyzz DevTools",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (NativeBridge.isAvailable()) "C++17 Native Engine Active" else "Standard Engine",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                AssistChip(
+                    onClick = {
+                        showToolsSheet = false
+                        updateOAuthStateFromUrlAndCookies(currentUrl)
+                        if (oauthState == OAuthState.NONE) {
+                            Toast.makeText(this@MainActivity, "OAuth: No active Google session", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    label = { Text(if (oauthState == OAuthState.AUTHORIZED) "OAuth OK" else "Check OAuth") },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Rounded.AccountCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                )
+            }
+
+            // 2x2 Quick Toggle Cards
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                QuickActionCard(
+                    title = if (isDevToolsOpen) "DevTools ON" else "DevTools",
+                    subtitle = if (isDevToolsOpen) "Tap to hide" else "Inspect & Logs",
+                    icon = Icons.Rounded.Code,
+                    active = isDevToolsOpen,
+                    modifier = Modifier.weight(1f)
                 ) {
+                    showToolsSheet = false
+                    toggleNativeDevTools()
+                }
+                QuickActionCard(
+                    title = if (isDesktopMode) "Desktop Site" else "Mobile Site",
+                    subtitle = "Switch viewport",
+                    icon = Icons.Rounded.DesktopWindows,
+                    active = isDesktopMode,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    showToolsSheet = false
                     isDesktopMode = !isDesktopMode
                     mainWebView?.settings?.userAgentString = if (isDesktopMode) DESKTOP_UA else (customUserAgent ?: DEFAULT_UA)
                     mainWebView?.reload()
-                },
-                Triple(
-                    if (isDarkTheme) "Switch to Light Theme" else "Switch to Dark Theme",
-                    if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode
-                ) { isDarkTheme = !isDarkTheme },
-                Triple("Change User-Agent", Icons.Rounded.Public) { showUserAgentDialog = true },
-                Triple("Find in Page", Icons.Rounded.Search) { showFindBar = true },
-                Triple("Bookmarks (${bookmarkStore.getAll().size})", Icons.Rounded.Bookmark) { showBookmarksSheet = true },
-                Triple("Browsing History", Icons.Rounded.History) { showHistorySheet = true },
-                Triple("Take Screenshot", Icons.Rounded.CameraAlt) { takeScreenshot() },
-                Triple("Check Google OAuth Status", Icons.Rounded.AccountCircle) {
-                    updateOAuthStateFromUrlAndCookies(currentUrl)
-                    if (oauthState == OAuthState.NONE) {
-                        Toast.makeText(this@MainActivity, "OAuth Status: No active Google session detected", Toast.LENGTH_SHORT).show()
-                    }
-                },
-                Triple("Native C++ Engine Info", Icons.Rounded.Memory) {
-                    resultDialogTitle = "C++ Native Engine"
-                    resultDialogData = NativeBridge.safeEngineInfo()
-                },
-                Triple("Go to Home", Icons.Rounded.Home) { mainWebView?.loadUrl(HOME_URL) }
-            )
+                }
+            }
 
-            items.forEach { (title, icon, action) ->
-                ListItem(
-                    leadingContent = {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                QuickActionCard(
+                    title = if (isDarkTheme) "Dark Theme" else "Light Theme",
+                    subtitle = "Toggle UI mode",
+                    icon = if (isDarkTheme) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                    active = isDarkTheme,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    isDarkTheme = !isDarkTheme
+                }
+                QuickActionCard(
+                    title = "Screenshot",
+                    subtitle = "Save to Pictures",
+                    icon = Icons.Rounded.CameraAlt,
+                    active = false,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    showToolsSheet = false
+                    takeScreenshot()
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                val menuItems = listOf(
+                    Triple("Scraper Tools", Icons.Rounded.DataObject) { showScraperSheet = true },
+                    Triple("Copy All Cookies", Icons.Rounded.Cookie) { copyAllCookies() },
+                    Triple("Change User-Agent", Icons.Rounded.Public) { showUserAgentDialog = true },
+                    Triple("Find in Page", Icons.Rounded.Search) { showFindBar = true },
+                    Triple("Bookmarks (${bookmarkStore.getAll().size})", Icons.Rounded.Bookmark) { showBookmarksSheet = true },
+                    Triple("Browsing History", Icons.Rounded.History) { showHistorySheet = true },
+                    Triple("Native C++ Engine Info", Icons.Rounded.Memory) {
+                        resultDialogTitle = "C++ Native Engine"
+                        resultDialogData = NativeBridge.safeEngineInfo()
                     },
-                    headlineContent = { Text(title) },
-                    modifier = Modifier.clickable {
-                        showToolsSheet = false
-                        action()
+                    Triple("Go to Home", Icons.Rounded.Home) { mainWebView?.loadUrl(HOME_URL) }
+                )
+
+                menuItems.forEachIndexed { idx, (title, icon, action) ->
+                    ListItem(
+                        leadingContent = {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
+                        modifier = Modifier.clickable {
+                            showToolsSheet = false
+                            action()
+                        }
+                    )
+                    if (idx < menuItems.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
                     }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun QuickActionCard(
+        title: String,
+        subtitle: String,
+        icon: androidx.compose.ui.graphics.vector.ImageVector,
+        active: Boolean,
+        modifier: Modifier = Modifier,
+        onClick: () -> Unit
+    ) {
+        Surface(
+            onClick = onClick,
+            modifier = modifier,
+            shape = RoundedCornerShape(16.dp),
+            color = if (active) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            border = BorderStroke(
+                1.dp,
+                if (active) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+            )
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer
+                    else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer
+                    else MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -1255,43 +1382,62 @@ class MainActivity : ComponentActivity() {
                     Text("New Tab")
                 }
             }
-            LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+            LazyColumn(
+                modifier = Modifier
+                    .heightIn(max = 380.dp)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 items(tabs, key = { it.id }) { tab ->
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                text = tab.title.ifEmpty { "Untitled" },
-                                fontWeight = if (tab.id == currentTabId) FontWeight.Bold else FontWeight.Normal,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        supportingContent = {
-                            Text(tab.url, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        },
-                        trailingContent = {
-                            IconButton(onClick = {
-                                tabManager.removeTab(tab.id)
-                                val remaining = tabManager.getAllTabs()
-                                if (remaining.isEmpty()) {
-                                    val fallback = tabManager.addTab(HOME_URL, "Google")
-                                    currentTabId = fallback.id
-                                    mainWebView?.loadUrl(HOME_URL)
-                                } else if (tab.id == currentTabId) {
-                                    currentTabId = remaining.first().id
-                                    mainWebView?.loadUrl(remaining.first().url)
-                                }
-                                tabCount = tabManager.getAllTabs().size
-                            }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Close Tab")
-                            }
-                        },
-                        modifier = Modifier.clickable {
+                    val isSelected = tab.id == currentTabId
+                    OutlinedCard(
+                        onClick = {
                             currentTabId = tab.id
                             mainWebView?.loadUrl(tab.url)
                             showTabsSheet = false
-                        }
-                    )
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                        ),
+                        colors = CardDefaults.outlinedCardColors(
+                            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+                            else MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    text = tab.title.ifEmpty { "Untitled" },
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            supportingContent = {
+                                Text(tab.url, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            },
+                            trailingContent = {
+                                IconButton(onClick = {
+                                    tabManager.removeTab(tab.id)
+                                    val remaining = tabManager.getAllTabs()
+                                    if (remaining.isEmpty()) {
+                                        val fallback = tabManager.addTab(HOME_URL, "Google")
+                                        currentTabId = fallback.id
+                                        mainWebView?.loadUrl(HOME_URL)
+                                    } else if (isSelected) {
+                                        currentTabId = remaining.first().id
+                                        mainWebView?.loadUrl(remaining.first().url)
+                                    }
+                                    tabCount = tabManager.getAllTabs().size
+                                }) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Close Tab")
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -1504,17 +1650,34 @@ class MainActivity : ComponentActivity() {
     private fun ResultViewerDialog(title: String, data: String, onDismiss: () -> Unit) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            text = {
-                SelectionContainer {
+            title = {
+                Column {
+                    Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        text = data,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
-                        modifier = Modifier
-                            .heightIn(max = 360.dp)
-                            .verticalScroll(rememberScrollState())
+                        text = "${data.length} chars",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
                     )
+                }
+            },
+            text = {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                ) {
+                    SelectionContainer {
+                        Text(
+                            text = data,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp)
+                                .heightIn(max = 360.dp)
+                                .verticalScroll(rememberScrollState())
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -1525,7 +1688,10 @@ class MainActivity : ComponentActivity() {
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) { Text("Close") }
+                Row {
+                    TextButton(onClick = { shareText(data) }) { Text("Share") }
+                    TextButton(onClick = onDismiss) { Text("Close") }
+                }
             }
         )
     }
