@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -62,20 +63,32 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Cookie
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DesktopWindows
 import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -276,13 +289,15 @@ class MainActivity : ComponentActivity() {
                         FindInPageBar()
                     }
                 }
+            },
+            bottomBar = {
+                BottomActionDock()
             }
         ) { innerPadding ->
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .navigationBarsPadding()
             ) {
                 WebViewContainer()
             }
@@ -429,79 +444,41 @@ class MainActivity : ComponentActivity() {
     private fun TopBrowserBar(onNavigate: (String) -> Unit) {
         Surface(
             color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 4.dp
+            tonalElevation = 2.dp
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = { if (mainWebView?.canGoBack() == true) mainWebView?.goBack() },
-                    enabled = canGoBack,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                IconButton(
-                    onClick = { if (mainWebView?.canGoForward() == true) mainWebView?.goForward() },
-                    enabled = canGoForward,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = "Forward",
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                IconButton(
-                    onClick = {
-                        if (isLoading) mainWebView?.stopLoading() else mainWebView?.reload()
-                    },
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isLoading) Icons.Rounded.Close else Icons.Rounded.Refresh,
-                        contentDescription = if (isLoading) "Stop" else "Reload",
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                // URL Input Pill
+                // Sleek Pill URL Bar
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
-                        .padding(horizontal = 4.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                        .height(42.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     border = BorderStroke(
                         1.dp,
                         if (isUrlFocused) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                     )
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 10.dp),
+                            .padding(start = 12.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = if (currentUrl.startsWith("https://")) Icons.Rounded.Lock else Icons.Rounded.Public,
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(15.dp),
                             tint = if (currentUrl.startsWith("https://")) MaterialTheme.colorScheme.tertiary
                             else MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         BasicTextField(
                             value = urlInput,
                             onValueChange = { urlInput = it },
@@ -533,63 +510,173 @@ class MainActivity : ComponentActivity() {
                                 innerTextField()
                             }
                         )
+                        if (isUrlFocused && urlInput.isNotEmpty()) {
+                            IconButton(
+                                onClick = { urlInput = "" },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Clear",
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            IconButton(
+                                onClick = {
+                                    if (isLoading) mainWebView?.stopLoading() else mainWebView?.reload()
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isLoading) Icons.Rounded.Close else Icons.Rounded.Refresh,
+                                    contentDescription = if (isLoading) "Stop" else "Reload",
+                                    modifier = Modifier.size(17.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
 
+                Spacer(modifier = Modifier.width(4.dp))
+
                 IconButton(
                     onClick = { toggleBookmark() },
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
                         imageVector = if (isBookmarked) Icons.Rounded.Star else Icons.Rounded.StarOutline,
                         contentDescription = "Bookmark",
                         tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(21.dp)
                     )
                 }
 
-                // Quick DevTools Toggle
                 IconButton(
-                    onClick = { toggleNativeDevTools() },
-                    modifier = Modifier.size(34.dp)
+                    onClick = { showToolsSheet = true },
+                    modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Code,
-                        contentDescription = "DevTools",
-                        tint = if (isDevToolsOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = "Menu",
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun BottomActionDock() {
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp,
+            shadowElevation = 8.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(
+                    onClick = { if (mainWebView?.canGoBack() == true) mainWebView?.goBack() },
+                    enabled = canGoBack,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Back",
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+
+                IconButton(
+                    onClick = { if (mainWebView?.canGoForward() == true) mainWebView?.goForward() },
+                    enabled = canGoForward,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = "Forward",
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+
+                // Prominent Modern DevTools Launcher Pill
+                Surface(
+                    onClick = { toggleNativeDevTools() },
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (isDevToolsOpen) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isDevToolsOpen) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isDevToolsOpen) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.tertiary)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.Code,
+                            contentDescription = "DevTools",
+                            modifier = Modifier.size(18.dp),
+                            tint = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = if (isDevToolsOpen) "DevTools ON" else "DevTools",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isDevToolsOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                IconButton(
+                    onClick = { showScraperSheet = true },
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DataObject,
+                        contentDescription = "Scraper",
+                        modifier = Modifier.size(21.dp)
                     )
                 }
 
                 // Tabs Badge
                 Surface(
                     onClick = { showTabsSheet = true },
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    modifier = Modifier
-                        .padding(horizontal = 2.dp)
-                        .size(24.dp)
+                    modifier = Modifier.size(28.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = tabCount.toString(),
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                }
-
-                IconButton(
-                    onClick = { showToolsSheet = true },
-                    modifier = Modifier.size(34.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = "Menu",
-                        modifier = Modifier.size(20.dp)
-                    )
                 }
             }
         }
@@ -1037,45 +1124,57 @@ class MainActivity : ComponentActivity() {
                 .padding(bottom = 24.dp)
         ) {
             Text(
-                text = "Browser & DevTools",
+                text = "Kyzz DevTools Menu",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
             val items = listOf(
-                Pair(if (isDevToolsOpen) "Hide Native DevTools" else "Launch Native DevTools") {
-                    toggleNativeDevTools()
-                },
-                Pair("Scraper Tools") { showScraperSheet = true },
-                Pair("Copy All Cookies") { copyAllCookies() },
-                Pair(if (isDesktopMode) "Switch to Mobile View" else "Switch to Desktop Site") {
+                Triple(
+                    if (isDevToolsOpen) "Hide Native DevTools" else "Launch Native DevTools",
+                    Icons.Rounded.Code
+                ) { toggleNativeDevTools() },
+                Triple("Scraper Tools", Icons.Rounded.DataObject) { showScraperSheet = true },
+                Triple("Copy All Cookies", Icons.Rounded.Cookie) { copyAllCookies() },
+                Triple(
+                    if (isDesktopMode) "Switch to Mobile View" else "Switch to Desktop Site",
+                    Icons.Rounded.DesktopWindows
+                ) {
                     isDesktopMode = !isDesktopMode
                     mainWebView?.settings?.userAgentString = if (isDesktopMode) DESKTOP_UA else (customUserAgent ?: DEFAULT_UA)
                     mainWebView?.reload()
                 },
-                Pair(if (isDarkTheme) "Switch to Light Theme" else "Switch to Dark Theme") {
-                    isDarkTheme = !isDarkTheme
-                },
-                Pair("Change User-Agent") { showUserAgentDialog = true },
-                Pair("Find in Page") { showFindBar = true },
-                Pair("Bookmarks (${bookmarkStore.getAll().size})") { showBookmarksSheet = true },
-                Pair("Browsing History") { showHistorySheet = true },
-                Pair("Take Screenshot") { takeScreenshot() },
-                Pair("Check Google OAuth Status") {
+                Triple(
+                    if (isDarkTheme) "Switch to Light Theme" else "Switch to Dark Theme",
+                    if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode
+                ) { isDarkTheme = !isDarkTheme },
+                Triple("Change User-Agent", Icons.Rounded.Public) { showUserAgentDialog = true },
+                Triple("Find in Page", Icons.Rounded.Search) { showFindBar = true },
+                Triple("Bookmarks (${bookmarkStore.getAll().size})", Icons.Rounded.Bookmark) { showBookmarksSheet = true },
+                Triple("Browsing History", Icons.Rounded.History) { showHistorySheet = true },
+                Triple("Take Screenshot", Icons.Rounded.CameraAlt) { takeScreenshot() },
+                Triple("Check Google OAuth Status", Icons.Rounded.AccountCircle) {
                     updateOAuthStateFromUrlAndCookies(currentUrl)
                     if (oauthState == OAuthState.NONE) {
                         Toast.makeText(this@MainActivity, "OAuth Status: No active Google session detected", Toast.LENGTH_SHORT).show()
                     }
                 },
-                Pair("Native C++ Engine Info") {
+                Triple("Native C++ Engine Info", Icons.Rounded.Memory) {
                     resultDialogTitle = "C++ Native Engine"
                     resultDialogData = NativeBridge.safeEngineInfo()
                 },
-                Pair("Go to Home") { mainWebView?.loadUrl(HOME_URL) }
+                Triple("Go to Home", Icons.Rounded.Home) { mainWebView?.loadUrl(HOME_URL) }
             )
 
-            items.forEach { (title, action) ->
+            items.forEach { (title, icon, action) ->
                 ListItem(
+                    leadingContent = {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    },
                     headlineContent = { Text(title) },
                     modifier = Modifier.clickable {
                         showToolsSheet = false
